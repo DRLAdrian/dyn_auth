@@ -6,4 +6,7 @@ DynAuth.configure do |config|
   config.register_crud resource: "Post"
   config.register_ability "publish", resource: "Post",
     description: "Make a post publicly visible"
+
+  # === dyn_auth:ability generator inserts below ===
+  # === dyn_auth:ability generator inserts above ===
 end
