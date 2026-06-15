@@ -4,11 +4,16 @@
 # (roles + resource scoping) and Pundit (policy checks). This file is the
 # model-agnostic declaration of how your app uses it.
 DynAuth.configure do |config|
-  # Models that hold roles (role holders). Add `dyn_auth_principal` to each.
-  config.principal_class_names = %w[User]
-
-  # Models that can be authorized. Add `dyn_auth_resource` to each.
-  config.resource_class_names = %w[]
+  # Models declare themselves by attaching a macro (just like Rolify) — there is
+  # no list to maintain here and no restart needed when you add one:
+  #
+  #   class User < ApplicationRecord; dyn_auth_principal; end   # role holder
+  #   class Post < ApplicationRecord; dyn_auth_resource;  end   # authorizable
+  #
+  # These optional overrides only exist for edge cases (e.g. a model you cannot
+  # annotate). Normally leave them empty.
+  # config.principal_class_names = %w[]
+  # config.resource_class_names  = %w[]
 
   # Optionally remap Pundit query methods to ability names. Anything not listed
   # falls through to its literal name (e.g. `publish?` -> "publish"), so custom

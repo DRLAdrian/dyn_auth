@@ -33,14 +33,23 @@ bin/rails db:migrate
 
 ## Configuration (model-agnostic)
 
-DynAuth never hardcodes `User` or `Post`. You declare which models play which role in the initializer:
+DynAuth never hardcodes `User` or `Post`. Models **declare themselves** by attaching a macro — exactly like Rolify's `rolify`/`resourcify`. There is no model list to maintain in the initializer, and adding one needs **no server restart** (the macro registers on the next code reload):
+
+```ruby
+class User < ApplicationRecord
+  dyn_auth_principal   # role holder: Rolify's `rolify` + the `allowed?` API
+end
+
+class Post < ApplicationRecord
+  dyn_auth_resource    # authorizable: Rolify's `resourcify` for instance scoping
+end
+```
+
+`DynAuth.principal_models` and `DynAuth.resource_models` are derived from these macros (the admin UI uses them to suggest resource types). The initializer only holds the ability catalog and a few optional knobs:
 
 ```ruby
 # config/initializers/dyn_auth.rb
 DynAuth.configure do |config|
-  config.principal_class_names = %w[User]   # role holders
-  config.resource_class_names  = %w[Post]   # authorizable resources
-
   # The ability catalog — the version-controlled source of truth.
   config.register_crud resource: "Post"                       # read/create/update/destroy
   config.register_ability "publish", resource: "Post"          # a custom operation
@@ -49,20 +58,13 @@ DynAuth.configure do |config|
   # Secure the admin UI (it is NOT secured by default):
   # config.admin_authorizer = -> { head :forbidden unless current_user&.admin? }
 
+  # Optional: explicitly list models you can't annotate with a macro. Normally
+  # unnecessary — prefer the macros above.
+  # config.principal_class_names = %w[]
+  # config.resource_class_names  = %w[]
+
   # === dyn_auth:ability generator inserts below ===
   # === dyn_auth:ability generator inserts above ===
-end
-```
-
-Opt your models in with the macros:
-
-```ruby
-class User < ApplicationRecord
-  dyn_auth_principal   # wires up Rolify's `rolify` + the `allowed?` API
-end
-
-class Post < ApplicationRecord
-  dyn_auth_resource    # wires up Rolify's `resourcify` for instance scoping
 end
 ```
 

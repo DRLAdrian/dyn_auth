@@ -1,6 +1,6 @@
 DynAuth.configure do |config|
-  config.principal_class_names = %w[User]
-  config.resource_class_names  = %w[Post]
+  # No principal/resource lists: User and Post declare themselves via
+  # dyn_auth_principal / dyn_auth_resource (see app/models).
 
   # Catalog of operations DynAuth can toggle for the dummy app's Post resource.
   config.register_crud resource: "Post"

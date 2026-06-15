@@ -19,10 +19,17 @@
 
   <div>
     <%= f.label :resource_type, "Resource type", class: "block text-sm font-medium mb-1" %>
-    <%= f.select :resource_type,
-          dyn_auth_resource_type_options,
-          { include_blank: "(global — any resource)" },
+    <%= f.text_field :resource_type, list: "dyn_auth_resource_types",
+          placeholder: "leave blank for a global ability",
           class: "w-full border border-gray-300 rounded px-3 py-2 text-sm" %>
+    <datalist id="dyn_auth_resource_types">
+      <% dyn_auth_resource_type_options.each do |type| %>
+        <option value="<%= type %>"></option>
+      <% end %>
+    </datalist>
+    <p class="text-xs text-gray-400 mt-1">
+      Suggestions come from models with <code>dyn_auth_resource</code>. You can type any type.
+    </p>
   </div>
 
   <div>

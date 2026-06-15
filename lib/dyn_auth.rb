@@ -1,3 +1,4 @@
+require "set"
 require "dyn_auth/version"
 require "dyn_auth/configuration"
 require "dyn_auth/scope_resolver/base"
@@ -29,6 +30,47 @@ module DynAuth
     # Test/reset hook.
     def reset_config!
       @config = Configuration.new
+    end
+
+    # --- Self-declaring models -------------------------------------------
+    #
+    # Models opt in by attaching a macro (dyn_auth_principal / dyn_auth_resource),
+    # exactly like Rolify's rolify/resourcify — no initializer list required and
+    # no server restart to add one (the macro registers on the next dev reload).
+    # The config arrays remain an optional explicit override.
+
+    # Registry of principal model names (Set of strings), survives reloads.
+    def principal_registry
+      @principal_registry ||= Set.new
+    end
+
+    # Registry of resource model names (Set of strings), survives reloads.
+    def resource_registry
+      @resource_registry ||= Set.new
+    end
+
+    # Called by the dyn_auth_principal macro.
+    def register_principal(model_name)
+      principal_registry << model_name.to_s if model_name
+    end
+
+    # Called by the dyn_auth_resource macro.
+    def register_resource(model_name)
+      resource_registry << model_name.to_s if model_name
+    end
+
+    # All known principal models: macro-discovered plus any explicit override.
+    def principal_models
+      names = principal_registry.to_a | Array(config.principal_class_names)
+      names.compact.reject(&:empty?).sort
+    end
+
+    # All known resource models: macro-discovered, plus Rolify's resourcified
+    # types, plus any explicit override. Used to suggest resource types in the
+    # admin UI (as suggestions, not a hard constraint).
+    def resource_models
+      names = resource_registry.to_a | rolify_resource_types.map(&:to_s) | Array(config.resource_class_names)
+      names.compact.reject(&:empty?).sort
     end
 
     # The scope-resolver registry. Lazily seeded with the core RolifyResolver;
@@ -72,6 +114,16 @@ module DynAuth
         ability.save!
         ability
       end
+    end
+
+    private
+
+    def rolify_resource_types
+      return [] unless defined?(Rolify) && Rolify.respond_to?(:resource_types)
+
+      Array(Rolify.resource_types)
+    rescue StandardError
+      []
     end
   end
 end

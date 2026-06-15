@@ -34,10 +34,13 @@ module DynAuth
       params.require(:ability).permit(:name, :resource_type, :description)
     end
 
-    # Resource types the host declared, offered in the new-ability form.
+    # Resource types discovered from the dyn_auth_resource macro (plus Rolify's
+    # resourcified types and any explicit config override). Offered as
+    # suggestions in the new-ability form, not as a hard constraint — an
+    # operator can still type any resource type.
     helper_method :dyn_auth_resource_type_options
     def dyn_auth_resource_type_options
-      DynAuth.config.resource_class_names
+      DynAuth.resource_models
     end
   end
 end

@@ -1,25 +1,24 @@
 module DynAuth
   # Model-agnostic configuration for the host app.
   #
-  # The host declares which of its models act as *principals* (role holders)
-  # and which act as *resources* (authorizable subjects), and registers the
-  # catalog of abilities (operations) it wants to be able to toggle.
+  # Models declare their own role by attaching a macro — `dyn_auth_principal`
+  # or `dyn_auth_resource` — exactly like Rolify's rolify/resourcify. That is
+  # the source of truth (see DynAuth.principal_models / .resource_models), so
+  # no list here is required and adding a model needs no server restart.
   #
-  # Class names are stored as strings, never constants, so configuration can be
-  # read at boot without forcing the host's models to autoload, and so it stays
-  # correct across code reloads in development.
+  # This object only holds the ability catalog and a few optional knobs.
   #
   #   DynAuth.configure do |config|
-  #     config.principal_class_names = %w[User]
-  #     config.resource_class_names  = %w[Post]
   #     config.register_crud resource: "Post"
   #     config.register_ability "publish", resource: "Post"
   #   end
   class Configuration
-    # Array<String> of model names that hold roles (e.g. %w[User Account]).
+    # OPTIONAL explicit override / supplement to the macro-discovered principal
+    # models. Usually left empty — prefer `dyn_auth_principal` on the model.
     attr_accessor :principal_class_names
 
-    # Array<String> of model names that can be authorized (e.g. %w[Post]).
+    # OPTIONAL explicit override / supplement to the macro-discovered resource
+    # models. Usually left empty — prefer `dyn_auth_resource` on the model.
     attr_accessor :resource_class_names
 
     # Maps Pundit query methods to canonical ability names. Any query method
