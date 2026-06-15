@@ -28,6 +28,14 @@ module DynAuth
     # authorizable without extra wiring. See DynAuth::BasePolicy.
     attr_accessor :pundit_action_map
 
+    # Optional callable run as a before_action on every admin UI request, in the
+    # controller's context (so `current_user`, `redirect_to`, `head` are all
+    # available). The admin UI is NOT secured by default — set this to lock it
+    # down, e.g.:
+    #
+    #   config.admin_authorizer = -> { head :forbidden unless current_user&.admin? }
+    attr_accessor :admin_authorizer
+
     # The default CRUD operations registered by `register_crud`.
     DEFAULT_CRUD = %w[read create update destroy].freeze
 
@@ -44,6 +52,7 @@ module DynAuth
         "destroy?" => "destroy"
       }
       @abilities = {}
+      @admin_authorizer = nil
     end
 
     # The declarative ability catalog: the version-controlled source of truth

@@ -1,0 +1,21 @@
+<h1 class="text-2xl font-semibold mb-4">Roles</h1>
+
+<% if @roles.empty? %>
+  <p class="text-gray-500">No roles yet. Roles are created by Rolify when you assign them
+    (e.g. <code class="bg-gray-100 px-1 rounded">user.add_role(:editor, post)</code>).</p>
+<% else %>
+  <div class="bg-white border border-gray-200 rounded divide-y">
+    <% @roles.each do |role| %>
+      <div class="flex items-center justify-between px-4 py-3">
+        <div>
+          <span class="font-medium"><%= role.name %></span>
+          <span class="text-sm text-gray-500 ml-2">
+            <%= role.resource_type ? "#{role.resource_type}##{role.resource_id || 'any'}" : "global" %>
+          </span>
+        </div>
+        <%= link_to "Edit permissions", role_path(role),
+              class: "text-sm text-indigo-600 hover:underline" %>
+      </div>
+    <% end %>
+  </div>
+<% end %>

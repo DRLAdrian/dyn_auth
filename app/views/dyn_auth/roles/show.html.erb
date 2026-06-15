@@ -1,0 +1,38 @@
+<div class="mb-4">
+  <%= link_to "← Roles", roles_path, class: "text-sm text-indigo-600 hover:underline" %>
+</div>
+
+<h1 class="text-2xl font-semibold mb-1">
+  Permissions for <span class="text-indigo-600"><%= @role.name %></span>
+</h1>
+<p class="text-sm text-gray-500 mb-4">
+  <%= @role.resource_type ? "#{@role.resource_type}##{@role.resource_id || 'any'}" : "global role" %>
+</p>
+
+<% if @abilities.empty? %>
+  <p class="text-gray-500">No abilities catalogued yet.
+    <%= link_to "Add one", new_ability_path, class: "text-indigo-600 hover:underline" %>.</p>
+<% else %>
+  <%= form_with url: permissions_role_path(@role), method: :patch do %>
+    <div class="bg-white border border-gray-200 rounded divide-y">
+      <% @abilities.each do |ability| %>
+        <label class="flex items-center gap-3 px-4 py-3 cursor-pointer hover:bg-gray-50">
+          <%= check_box_tag "enabled_ability_ids[]", ability.id, @enabled[ability.id],
+                class: "h-4 w-4 text-indigo-600 rounded" %>
+          <span class="font-medium"><%= ability.name %></span>
+          <span class="text-sm text-gray-500">
+            <%= ability.resource_type || "global" %>
+          </span>
+          <% if ability.description.present? %>
+            <span class="text-sm text-gray-400">— <%= ability.description %></span>
+          <% end %>
+        </label>
+      <% end %>
+    </div>
+
+    <div class="mt-4">
+      <%= submit_tag "Save permissions",
+            class: "bg-indigo-600 text-white text-sm font-medium px-4 py-2 rounded hover:bg-indigo-700 cursor-pointer" %>
+    </div>
+  <% end %>
+<% end %>
